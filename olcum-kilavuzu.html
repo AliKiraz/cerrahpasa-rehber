@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Akıllı Saat Kullanma Kılavuzu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #f0f7f7; }
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  @keyframes progressFill { from { width: 0; } to { width: 100%; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideFromRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+  button:active { transform: scale(0.96) !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const steps = [
+  {
+    id: 0, title: "Saatin Takılması", subtitle: "Bilek kemiğinin 1,5 cm üstüne", icon: "watch",
+    content: [
+      "Saati bilek kemiğinin yaklaşık 1,5 cm üstüne yerleştirin.",
+      "Kayış, sensör cilde tam temas edecek kadar sıkı olmalı — ama baskı izi bırakmamalı.",
+      "Saat bilekte ileri-geri kaymamalıdır.",
+      "Yalnızca orijinal Samsung kayışını kullanın.",
+      "Bilek bölgesi kuru olmalı, losyon sürülmemelidir."
+    ],
+    highlight: "Ölçümler her zaman kalibrasyon yapılan aynı bilekte yapılmalıdır.",
+    highlightType: "info", color: "#0D7377"
+  },
+  {
+    id: 1, title: "Oturma Pozisyonu", subtitle: "En az 5 dakika dinlenin", icon: "chair",
+    content: [
+      "Sandalyeye oturun, sırtınızı yaslayın.",
+      "Bacaklarınızı çaprazlamayın, ayaklarınız yere bassın.",
+      "El ve önkolu masaya, kalp hizasında koyun.",
+      "Bu pozisyonda en az 5 dakika hareketsiz bekleyin."
+    ],
+    highlight: "Ölçümden 30 dakika önce kafein, egzersiz ve banyo yasaktır.",
+    highlightType: "warning", color: "#14919B"
+  },
+  {
+    id: 2, title: "ABPM Zamanlaması", subtitle: "Önce ABPM bitsin, sonra saatten ölçün", icon: "timing",
+    content: [
+      "ABPM manşonu şişip sönene kadar bekleyin.",
+      "Manşon söndükten hemen sonra akıllı saatten ölçüm başlatın.",
+      "İki cihaz asla aynı anda ölçüm yapmamalıdır."
+    ],
+    highlight: "Bu adım ölçüm doğruluğu için kritik öneme sahiptir.",
+    highlightType: "warning", color: "#E8A317"
+  },
+  {
+    id: 3, title: "Ölçümü Başlatın", subtitle: "Ekranda 'Ölç' butonuna basın", icon: "measure",
+    content: [
+      "Saat ekranında sola kaydırarak Kan Basıncı uygulamasını bulun.",
+      "\"Ölç\" (Measure) butonuna basın.",
+      "Yaklaşık 30 saniye boyunca konuşmayın ve kımıldamayın.",
+      "Normal nefes alın — nefesinizi yavaşlatmaya çalışmayın."
+    ],
+    highlight: "Sonuç ekranda görünecek, veriler otomatik kaydedilir.",
+    highlightType: "info", color: "#0D7377"
+  },
+  {
+    id: 4, title: "24 Saat Boyunca", subtitle: "Saati takılı tutun, suya sokmayın", icon: "day",
+    content: [
+      "Saati 24 saat boyunca takılı tutun.",
+      "Yalnızca yıkanırken çıkarın, hemen sonra aynı bileğe tekrar takın.",
+      "Saatin ayarlarını ve kayışını değiştirmeyin.",
+      "Sorun olursa araştırma ekibini arayın."
+    ],
+    highlight: "Çocuğunuz günlük olağan aktivitelerine devam edebilir.",
+    highlightType: "info", color: "#14919B"
+  }
+];
+
+function WatchIllustration({animate}) {
+  return React.createElement("svg", {viewBox:"0 0 240 300", width:175, height:218},
+    // Forearm - natural tapered shape
+    React.createElement("path", {
+      d:"M72,295 C70,255 68,220 72,188 L74,132 C75,120 84,110 96,108 L144,108 C156,110 165,120 166,132 L168,188 C172,220 170,255 168,295 Z",
+      fill:"#F5D5B8", stroke:"#E5C5A5", strokeWidth:1.5
+    }),
+    // Wrist bone bump
+    React.createElement("ellipse", {cx:120, cy:188, rx:52, ry:7, fill:"#EBC8A8", opacity:0.6}),
+    // Wrist bone label + line
+    React.createElement("line", {x1:15, y1:188, x2:66, y2:188, stroke:"#E8A317", strokeWidth:2.5, strokeDasharray:"5,3"}),
+    React.createElement("text", {x:4, y:181, fill:"#E8A317", fontSize:11, fontWeight:700}, "bilek"),
+    React.createElement("text", {x:4, y:196, fill:"#E8A317", fontSize:11, fontWeight:700}, "kemiği"),
+    // Watch band top
+    React.createElement("rect", {x:86, y:35, width:68, height:62, rx:8, fill:"#34495E"}),
+    React.createElement("line", {x1:94, y1:50, x2:146, y2:50, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    React.createElement("line", {x1:94, y1:60, x2:146, y2:60, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    React.createElement("line", {x1:94, y1:72, x2:146, y2:72, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    React.createElement("line", {x1:94, y1:82, x2:146, y2:82, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    // Watch body
+    React.createElement("rect", {x:72, y:88, width:96, height:82, rx:20, fill:"#1a1a2e", stroke:"#666", strokeWidth:3}),
+    // Watch screen
+    React.createElement("rect", {x:83, y:97, width:74, height:64, rx:14, fill:"#0f3460"}),
+    // Heart on screen
+    React.createElement("g", {transform:"translate(108,118)", style:animate?{animation:"heartbeat 1s infinite"}:{}},
+      React.createElement("path", {d:"M12,4 C12,2 10,0 8,0 C5,0 4,2.5 4,4 C4,2.5 3,0 0,0 C-2,0 -4,2 -4,4 C-4,8 4,14 4,14 C4,14 12,8 12,4Z", fill:"#e74c3c", opacity:0.9})
+    ),
+    React.createElement("text", {x:120, y:150, fill:"#7ec8e3", fontSize:10, textAnchor:"middle", fontFamily:"monospace"}, "BP"),
+    // Watch band bottom
+    React.createElement("rect", {x:86, y:170, width:68, height:28, rx:8, fill:"#34495E"}),
+    React.createElement("line", {x1:94, y1:178, x2:146, y2:178, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    React.createElement("line", {x1:94, y1:186, x2:146, y2:186, stroke:"#2C3E50", strokeWidth:1, opacity:0.4}),
+    // Side button
+    React.createElement("rect", {x:168, y:115, width:8, height:20, rx:4, fill:"#888"}),
+    // 1.5cm measurement with arrows
+    React.createElement("g", {opacity:animate?1:0, style:{transition:"opacity 1s 0.3s"}},
+      React.createElement("line", {x1:198, y1:188, x2:198, y2:129, stroke:"#E74C3C", strokeWidth:2, strokeDasharray:"4,3"}),
+      React.createElement("line", {x1:190, y1:188, x2:206, y2:188, stroke:"#E74C3C", strokeWidth:2}),
+      React.createElement("line", {x1:190, y1:129, x2:206, y2:129, stroke:"#E74C3C", strokeWidth:2}),
+      React.createElement("polygon", {points:"198,188 193,182 203,182", fill:"#E74C3C"}),
+      React.createElement("polygon", {points:"198,129 193,135 203,135", fill:"#E74C3C"}),
+      React.createElement("text", {x:212, y:163, fill:"#E74C3C", fontSize:14, fontWeight:800}, "1,5"),
+      React.createElement("text", {x:216, y:177, fill:"#E74C3C", fontSize:11, fontWeight:700}, "cm")
+    ),
+    // Finger hints at bottom
+    React.createElement("ellipse", {cx:120, cy:293, rx:35, ry:5, fill:"#F5D5B8", opacity:0.3})
+  );
+}
+
+function ChairIllustration({animate}) {
+  return React.createElement("svg", {viewBox:"0 0 260 220", width:200, height:169},
+    // Floor
+    React.createElement("line", {x1:0, y1:205, x2:260, y2:205, stroke:"#CCC", strokeWidth:1.5}),
+    // ---- Table ----
+    React.createElement("rect", {x:140, y:100, width:110, height:10, rx:4, fill:"#B8865A"}),
+    // Table legs (reach the floor!)
+    React.createElement("rect", {x:155, y:110, width:8, height:95, rx:2, fill:"#A0785A"}),
+    React.createElement("rect", {x:232, y:110, width:8, height:95, rx:2, fill:"#A0785A"}),
+    // ---- Chair ----
+    // Chair back
+    React.createElement("rect", {x:20, y:38, width:12, height:155, rx:5, fill:"#6B7B8D"}),
+    // Chair seat
+    React.createElement("rect", {x:20, y:142, width:88, height:10, rx:4, fill:"#7B8B9D"}),
+    // Chair legs
+    React.createElement("rect", {x:25, y:152, width:7, height:53, rx:2, fill:"#556270"}),
+    React.createElement("rect", {x:94, y:152, width:7, height:53, rx:2, fill:"#556270"}),
+    // ---- Person ----
+    // Head
+    React.createElement("ellipse", {cx:62, cy:55, rx:18, ry:20, fill:"#F0D0B4"}),
+    // Hair
+    React.createElement("ellipse", {cx:62, cy:43, rx:17, ry:11, fill:"#8B6544"}),
+    // Neck
+    React.createElement("rect", {x:55, y:73, width:14, height:10, rx:4, fill:"#F0D0B4"}),
+    // Torso (back against chair)
+    React.createElement("rect", {x:34, y:82, width:52, height:60, rx:10, fill:"#5B9BD5"}),
+    // Forearm resting ON the table
+    React.createElement("g", {opacity:animate?1:0.4, style:{transition:"opacity 0.8s"}},
+      React.createElement("rect", {x:84, y:88, width:62, height:13, rx:6, fill:"#F0D0B4"}),
+      // Hand on table
+      React.createElement("ellipse", {cx:150, cy:95, rx:9, ry:7, fill:"#F0D0B4"}),
+      // Heart level line
+      React.createElement("line", {x1:34, y1:100, x2:165, y2:100, stroke:"#E74C3C", strokeWidth:1.5, strokeDasharray:"6,4", opacity:0.6}),
+      React.createElement("text", {x:170, y:104, fill:"#E74C3C", fontSize:9, fontWeight:600}, "kalp hizası")
+    ),
+    // ---- Legs ----
+    // Thighs (on seat)
+    React.createElement("rect", {x:40, y:142, width:20, height:30, rx:7, fill:"#3D5A80"}),
+    React.createElement("rect", {x:66, y:142, width:20, height:30, rx:7, fill:"#3D5A80"}),
+    // Lower legs (vertical)
+    React.createElement("rect", {x:42, y:170, width:16, height:36, rx:6, fill:"#3D5A80"}),
+    React.createElement("rect", {x:68, y:170, width:16, height:36, rx:6, fill:"#3D5A80"}),
+    // Feet flat on floor
+    React.createElement("rect", {x:36, y:202, width:26, height:7, rx:3, fill:"#2C3E50"}),
+    React.createElement("rect", {x:62, y:202, width:26, height:7, rx:3, fill:"#2C3E50"}),
+    // ---- 5 min badge ----
+    animate && React.createElement("g", null,
+      React.createElement("circle", {cx:62, cy:18, r:15, fill:"white", stroke:"#14919B", strokeWidth:2}),
+      React.createElement("text", {x:62, y:23, textAnchor:"middle", fill:"#14919B", fontSize:10, fontWeight:700}, "5 dk")
+    )
+  );
+}
+
+function TimingIllustration({animate}) {
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    if(!animate) return;
+    const t = setInterval(() => setPhase(p => (p+1) % 3), 1400);
+    return () => clearInterval(t);
+  }, [animate]);
+
+  return React.createElement("svg", {viewBox:"0 0 240 160", width:200, height:133},
+    // ABPM box
+    React.createElement("g", {transform:"translate(10,15)"},
+      React.createElement("rect", {x:0,y:10,width:75,height:50,rx:12,fill:phase===0?"#FFB74D":"#E8E8E8",stroke:"#E8A317",strokeWidth:2,style:{transition:"fill 0.4s"}}),
+      React.createElement("text", {x:37,y:30,textAnchor:"middle",fill:phase===0?"#5D4037":"#999",fontSize:11,fontWeight:700}, "ABPM"),
+      React.createElement("text", {x:37,y:48,textAnchor:"middle",fill:phase===0?"#5D4037":"#999",fontSize:9}, phase===0?"ölçüyor...":"bitti ✓"),
+      phase===0 && React.createElement("circle", {cx:68,cy:8,r:5,fill:"#FFB74D",opacity:0.6,children:[
+        React.createElement("animate", {attributeName:"r",values:"3;7;3",dur:"1s",repeatCount:"indefinite"}),
+        React.createElement("animate", {attributeName:"opacity",values:"0.8;0.2;0.8",dur:"1s",repeatCount:"indefinite"})
+      ]})
+    ),
+    // arrow
+    React.createElement("g", {transform:"translate(95,30)"},
+      React.createElement("line", {x1:0,y1:10,x2:28,y2:10,stroke:phase>=1?"#E74C3C":"#CCC",strokeWidth:3,style:{transition:"stroke 0.4s"}}),
+      React.createElement("polygon", {points:"28,4 40,10 28,16",fill:phase>=1?"#E74C3C":"#CCC",style:{transition:"fill 0.4s"}}),
+      React.createElement("text", {x:20,y:28,textAnchor:"middle",fill:phase>=1?"#E74C3C":"#CCC",fontSize:9,fontWeight:600}, "SONRA")
+    ),
+    // Watch box
+    React.createElement("g", {transform:"translate(145,15)"},
+      React.createElement("rect", {x:0,y:10,width:75,height:50,rx:12,fill:phase===2?"#0D7377":"#E8E8E8",stroke:"#0D7377",strokeWidth:2,style:{transition:"fill 0.4s"}}),
+      React.createElement("text", {x:37,y:30,textAnchor:"middle",fill:phase===2?"white":"#999",fontSize:11,fontWeight:700}, "SAAT"),
+      React.createElement("text", {x:37,y:48,textAnchor:"middle",fill:phase===2?"white":"#999",fontSize:9}, phase===2?"ölçüyor...":"bekliyor"),
+      phase===2 && React.createElement("circle", {cx:68,cy:8,r:5,fill:"#0D7377",opacity:0.6,children:[
+        React.createElement("animate", {attributeName:"r",values:"3;7;3",dur:"1s",repeatCount:"indefinite"}),
+        React.createElement("animate", {attributeName:"opacity",values:"0.8;0.2;0.8",dur:"1s",repeatCount:"indefinite"})
+      ]})
+    ),
+    // warning bar
+    React.createElement("g", {transform:"translate(10,95)"},
+      React.createElement("rect", {x:0,y:0,width:220,height:45,rx:10,fill:"#FFF8E1",stroke:"#F9A825",strokeWidth:1.5}),
+      React.createElement("text", {x:110,y:18,textAnchor:"middle",fill:"#E65100",fontSize:10,fontWeight:700}, "⚠ İki cihaz aynı anda çalışmamalı"),
+      React.createElement("text", {x:110,y:34,textAnchor:"middle",fill:"#5D4037",fontSize:9}, "Önce ABPM biter → Sonra saatten ölçüm")
+    )
+  );
+}
+
+function MeasureIllustration({animate}) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if(!animate){setProgress(0);return;}
+    const t = setInterval(() => setProgress(p => p >= 130 ? 0 : p+3), 100);
+    return () => clearInterval(t);
+  }, [animate]);
+  
+  const done = progress >= 100;
+  return React.createElement("svg", {viewBox:"0 0 160 210", width:140, height:184},
+    // watch
+    React.createElement("rect", {x:25,y:15,width:110,height:110,rx:24,fill:"#1a1a2e",stroke:"#444",strokeWidth:2}),
+    React.createElement("rect", {x:37,y:27,width:86,height:86,rx:16,fill:"#0a1628"}),
+    // screen content
+    !done ? React.createElement("g", null,
+      React.createElement("text", {x:80,y:55,textAnchor:"middle",fill:"#7ec8e3",fontSize:11}, "Ölçülüyor..."),
+      React.createElement("rect", {x:47,y:65,width:66,height:7,rx:3.5,fill:"#1a2a4a"}),
+      React.createElement("rect", {x:47,y:65,width:66*progress/100,height:7,rx:3.5,fill:"#4FC3F7",style:{transition:"width 0.1s"}}),
+      React.createElement("text", {x:80,y:88,textAnchor:"middle",fill:"#556",fontSize:9}, "~30 saniye")
+    ) : React.createElement("g", null,
+      React.createElement("text", {x:80,y:48,textAnchor:"middle",fill:"#4FC3F7",fontSize:9}, "Sistolik / Diyastolik"),
+      React.createElement("text", {x:80,y:72,textAnchor:"middle",fill:"white",fontSize:18,fontWeight:700}, "120/78"),
+      React.createElement("text", {x:80,y:87,textAnchor:"middle",fill:"#aaa",fontSize:8}, "mmHg"),
+      React.createElement("text", {x:80,y:104,textAnchor:"middle",fill:"#66BB6A",fontSize:9,fontWeight:600}, "✓ Kaydedildi")
+    ),
+    // side button
+    React.createElement("rect", {x:135,y:55,width:8,height:22,rx:4,fill:"#555"}),
+    // reminders
+    React.createElement("text", {x:28,y:155,fill:"#E74C3C",fontSize:16}, "🤫"),
+    React.createElement("text", {x:48,y:155,fill:"#666",fontSize:10}, "Konuşmayın"),
+    React.createElement("text", {x:28,y:178,fill:"#E74C3C",fontSize:16}, "✋"),
+    React.createElement("text", {x:48,y:178,fill:"#666",fontSize:10}, "Kımıldamayın"),
+    React.createElement("text", {x:28,y:201,fill:"#0D7377",fontSize:16}, "🫁"),
+    React.createElement("text", {x:48,y:201,fill:"#666",fontSize:10}, "Normal nefes alın")
+  );
+}
+
+function DayIllustration({animate}) {
+  return React.createElement("svg", {viewBox:"0 0 240 270", width:200, height:225},
+    // ---- 24 SAAT Circle ----
+    React.createElement("circle", {cx:120, cy:82, r:52, fill:"none", stroke:"#E8E8E8", strokeWidth:7}),
+    React.createElement("circle", {cx:120, cy:82, r:52, fill:"none", stroke:"#0D7377", strokeWidth:7,
+      strokeDasharray:animate?"327":"0", strokeDashoffset:"0", strokeLinecap:"round",
+      style:{transition:"stroke-dasharray 2s ease-out"}}),
+    React.createElement("text", {x:120, y:76, textAnchor:"middle", fill:"#0D7377", fontSize:28, fontWeight:800}, "24"),
+    React.createElement("text", {x:120, y:96, textAnchor:"middle", fill:"#0D7377", fontSize:14, fontWeight:600}, "SAAT"),
+    // Sun at top of circle
+    React.createElement("text", {x:120, y:18, textAnchor:"middle", fontSize:20}, "☀️"),
+    // Moon at bottom of circle
+    React.createElement("text", {x:120, y:152, textAnchor:"middle", fontSize:20}, "🌙"),
+    // ---- Info cards below ----
+    React.createElement("g", {opacity:animate?1:0, style:{transition:"opacity 1s 0.8s"}},
+      // Card 1: Takılı tut
+      React.createElement("rect", {x:16, y:172, width:208, height:26, rx:8, fill:"#E8F5E9"}),
+      React.createElement("text", {x:30, y:190, fill:"#2E7D32", fontSize:13, fontWeight:700}, "✓  Saati 24 saat takılı tutun"),
+      // Card 2: Suya sokmayın
+      React.createElement("rect", {x:16, y:204, width:208, height:26, rx:8, fill:"#FFEBEE"}),
+      React.createElement("text", {x:30, y:222, fill:"#C62828", fontSize:13, fontWeight:700}, "✗  Suya sokmayın"),
+      // Card 3: Ayar değiştirmeyin
+      React.createElement("rect", {x:16, y:236, width:208, height:26, rx:8, fill:"#E8F5E9"}),
+      React.createElement("text", {x:30, y:254, fill:"#2E7D32", fontSize:13, fontWeight:700}, "✓  Ayarları değiştirmeyin")
+    )
+  );
+}
+
+const illustrations = {watch: WatchIllustration, chair: ChairIllustration, timing: TimingIllustration, measure: MeasureIllustration, day: DayIllustration};
+
+function App() {
+  const [current, setCurrent] = useState(0);
+  const [animKey, setAnimKey] = useState(0);
+  const [touched, setTouched] = useState(false);
+
+  const goTo = useCallback((idx) => {
+    setCurrent(idx); setAnimKey(k => k+1); setTouched(true);
+  }, []);
+  const next = () => goTo(Math.min(current+1, steps.length-1));
+  const prev = () => goTo(Math.max(current-1, 0));
+
+  // swipe
+  const [touchStart, setTouchStart] = useState(null);
+  const onTS = e => setTouchStart(e.touches[0].clientX);
+  const onTE = e => {
+    if(touchStart===null) return;
+    const d = touchStart - e.changedTouches[0].clientX;
+    if(d > 50) next(); else if(d < -50) prev();
+    setTouchStart(null);
+  };
+
+  const step = steps[current];
+  const Illust = illustrations[step.icon];
+
+  return React.createElement("div", {
+    onTouchStart: onTS, onTouchEnd: onTE,
+    style: {minHeight:"100vh",background:"linear-gradient(170deg,#f8fffe 0%,#eef7f7 40%,#f5f0eb 100%)",
+      fontFamily:"'DM Sans','Segoe UI',sans-serif",color:"#2D2D2D",maxWidth:480,margin:"0 auto",overflow:"hidden"}
+  },
+    // header
+    React.createElement("div", {style:{background:"#0D7377",padding:"20px 20px 16px",textAlign:"center",position:"relative"}},
+      React.createElement("button", {onClick:()=>window.location.href="index.html",
+        style:{position:"absolute",left:12,top:16,background:"rgba(255,255,255,0.15)",border:"none",
+          color:"white",fontSize:16,width:36,height:36,borderRadius:"50%",cursor:"pointer",
+          display:"flex",alignItems:"center",justifyContent:"center",transition:"background 0.2s"}}, "←"),
+      React.createElement("div", {style:{fontSize:11,letterSpacing:2,color:"#8DD8DB",textTransform:"uppercase",marginBottom:4}}, "Samsung Galaxy Watch"),
+      React.createElement("div", {style:{fontSize:20,fontWeight:700,color:"white",lineHeight:1.3}}, "Kan Basıncı Ölçüm Kılavuzu"),
+      React.createElement("div", {style:{fontSize:12,color:"#B2DFDB",marginTop:4}}, "Aileler ve hemşireler için adım adım rehber")
+    ),
+    // dots
+    React.createElement("div", {style:{display:"flex",justifyContent:"center",gap:6,padding:"16px 20px 8px"}},
+      steps.map((s,i) => React.createElement("button", {key:i, onClick:()=>goTo(i),
+        style:{width:i===current?28:10,height:10,borderRadius:5,border:"none",
+          background:i===current?step.color:i<current?"#B2DFDB":"#DDD",cursor:"pointer",transition:"all 0.3s"}}))
+    ),
+    // step badge
+    React.createElement("div", {style:{textAlign:"center",padding:"8px 20px 0"}},
+      React.createElement("span", {style:{display:"inline-block",background:step.color,color:"white",
+        fontSize:11,fontWeight:700,padding:"3px 12px",borderRadius:12,letterSpacing:1}},
+        "ADIM "+(current+1)+" / "+steps.length)
+    ),
+    // title
+    React.createElement("div", {style:{textAlign:"center",padding:"12px 24px 0"}},
+      React.createElement("h2", {style:{fontSize:22,fontWeight:800,color:step.color,margin:0,lineHeight:1.2}}, step.title),
+      React.createElement("p", {style:{fontSize:13,color:"#777",margin:"4px 0 0",fontStyle:"italic"}}, step.subtitle)
+    ),
+    // illustration
+    React.createElement("div", {key:"ill-"+animKey, style:{display:"flex",justifyContent:"center",alignItems:"center",
+      padding:"12px 20px",minHeight:170,animation:"fadeSlideIn 0.5s ease-out"}},
+      React.createElement(Illust, {animate:true})
+    ),
+    // content card
+    React.createElement("div", {key:"cnt-"+animKey, style:{padding:"0 24px 12px"}},
+      React.createElement("div", {style:{background:"white",borderRadius:16,padding:"16px 18px",
+        boxShadow:"0 2px 12px rgba(13,115,119,0.08)",animation:"fadeSlideIn 0.5s ease-out 0.1s both"}},
+        step.content.map((line,i) => React.createElement("div", {key:i,
+          style:{display:"flex",gap:10,alignItems:"flex-start",padding:"7px 0",
+            borderBottom:i<step.content.length-1?"1px solid #f0f0f0":"none"}},
+          React.createElement("span", {style:{minWidth:22,height:22,borderRadius:"50%",
+            background:step.color+"15",color:step.color,display:"flex",alignItems:"center",
+            justifyContent:"center",fontSize:11,fontWeight:700,marginTop:1}}, i+1),
+          React.createElement("span", {style:{fontSize:14,lineHeight:1.5,color:"#444"}}, line)
+        ))
+      ),
+      // highlight
+      step.highlight && React.createElement("div", {style:{marginTop:10,
+        background:step.highlightType==="warning"?"#FFF8E1":"#E8F5E9",
+        border:"1.5px solid "+(step.highlightType==="warning"?"#F9A825":"#66BB6A"),
+        borderRadius:12,padding:"10px 14px",fontSize:13,
+        color:step.highlightType==="warning"?"#E65100":"#2E7D32",
+        fontWeight:600,lineHeight:1.4,animation:"fadeSlideIn 0.5s ease-out 0.2s both"}},
+        (step.highlightType==="warning"?"⚠️ ":"💡 ")+step.highlight)
+    ),
+    // nav buttons
+    React.createElement("div", {style:{display:"flex",gap:10,padding:"8px 24px 16px",justifyContent:"space-between"}},
+      React.createElement("button", {onClick:prev, disabled:current===0,
+        style:{flex:1,padding:"13px 0",borderRadius:12,border:"2px solid "+(current===0?"#DDD":step.color),
+          background:"transparent",color:current===0?"#CCC":step.color,fontSize:14,fontWeight:700,
+          cursor:current===0?"default":"pointer",transition:"all 0.2s"}}, "← Geri"),
+      React.createElement("button", {onClick:next, disabled:current===steps.length-1,
+        style:{flex:1,padding:"13px 0",borderRadius:12,border:"none",
+          background:current===steps.length-1?"#B2DFDB":step.color,color:"white",
+          fontSize:14,fontWeight:700,cursor:current===steps.length-1?"default":"pointer",
+          transition:"all 0.2s",boxShadow:current<steps.length-1?"0 4px 12px "+step.color+"40":"none"}},
+        current===steps.length-1?"✓ Tamamlandı":"İleri →")
+    ),
+    // swipe hint
+    !touched && React.createElement("div", {style:{textAlign:"center",fontSize:11,color:"#AAA",
+      paddingBottom:12,animation:"pulse 2s infinite"}}, "← Sola kaydırarak ilerleyin →"),
+    // home button on last step
+    current===steps.length-1 && React.createElement("div", {style:{padding:"0 24px 12px",animation:"fadeSlideIn 0.5s ease-out 0.3s both"}},
+      React.createElement("button", {onClick:()=>window.location.href="index.html",
+        style:{width:"100%",padding:"14px 0",borderRadius:12,border:"none",
+          background:"linear-gradient(135deg,#0D4F52,#0D7377)",color:"white",fontSize:14,fontWeight:700,
+          cursor:"pointer",transition:"all 0.2s",boxShadow:"0 2px 8px rgba(13,115,119,0.25)"}},
+        "← Ana Sayfaya Dön")
+    ),
+    // footer
+    React.createElement("div", {style:{textAlign:"center",padding:"8px 20px 20px",fontSize:10,color:"#AAA",lineHeight:1.5}},
+      "İstanbul Üniversitesi-Cerrahpaşa • Çocuk Nefrolojisi Bilim Dalı")
+  );
+}
+
+ReactDOM.render(React.createElement(App), document.getElementById("app"));
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Samsung Galaxy Watch — Kan Basıncı Rehberleri</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #f4f6fb; min-height: 100vh; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+  .container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .header {
+    background: linear-gradient(145deg, #0D4F52 0%, #0D7377 40%, #14919B 100%);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header::after {
+    content: '';
+    position: absolute; bottom: -60px; left: -30px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: #B2DFDB;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    color: white; font-size: 24px; font-weight: 800;
+    line-height: 1.3; margin-bottom: 6px;
+  }
+  .header p {
+    color: #B2DFDB; font-size: 13px; line-height: 1.5;
+  }
+
+  .watch-icon {
+    display: flex; justify-content: center;
+    margin: 16px 0 4px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .cards { padding: 24px 20px 12px; flex: 1; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; color: #999;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 14px; padding-left: 4px;
+  }
+
+  .card {
+    display: flex; align-items: stretch;
+    background: white;
+    border-radius: 18px;
+    padding: 0;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    text-decoration: none; color: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+    cursor: pointer;
+    animation: fadeUp 0.6s ease-out both;
+  }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.2s; }
+  .card:active { transform: scale(0.97); }
+  .card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+
+  .card-accent {
+    width: 6px; flex-shrink: 0;
+  }
+  .card-body {
+    flex: 1; padding: 18px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .card-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-text { flex: 1; }
+  .card-text h3 {
+    font-size: 16px; font-weight: 800; margin-bottom: 3px;
+    line-height: 1.2;
+  }
+  .card-text p {
+    font-size: 12px; color: #888; line-height: 1.4;
+  }
+  .card-arrow {
+    display: flex; align-items: center; padding-right: 16px;
+    color: #CCC; font-size: 18px; font-weight: 300;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .card:hover .card-arrow { color: #999; transform: translateX(3px); }
+
+  .card-step {
+    display: inline-block;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px; border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .info-box {
+    margin: 8px 20px 0;
+    background: #FFF8E1;
+    border: 1.5px solid #FFE082;
+    border-radius: 14px;
+    padding: 14px 16px;
+    animation: fadeUp 0.6s ease-out 0.3s both;
+  }
+  .info-box h4 {
+    font-size: 12px; font-weight: 700; color: #E65100;
+    margin-bottom: 6px;
+  }
+  .info-box p {
+    font-size: 12px; color: #795548; line-height: 1.5;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 20px 24px 28px;
+    font-size: 10px; color: #BBB; line-height: 1.6;
+  }
+  .footer a {
+    color: #0D7377; text-decoration: none; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge">Samsung Galaxy Watch</div>
+    <div class="watch-icon">
+      <svg viewBox="0 0 80 110" width="64" height="88">
+        <!-- Band top -->
+        <rect x="22" y="0" width="36" height="28" rx="6" fill="rgba(255,255,255,0.15)"/>
+        <line x1="28" y1="8" x2="52" y2="8" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <line x1="28" y1="15" x2="52" y2="15" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <line x1="28" y1="22" x2="52" y2="22" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <!-- Body -->
+        <rect x="10" y="24" width="60" height="52" rx="16" fill="rgba(0,0,0,0.3)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+        <!-- Screen -->
+        <rect x="18" y="30" width="44" height="40" rx="10" fill="rgba(0,0,0,0.4)"/>
+        <!-- Heart -->
+        <g transform="translate(30,40)">
+          <g style="animation: heartbeat 1.5s infinite; transform-box: fill-box; transform-origin: center;">
+            <path d="M10,3 C10,1.5 8.5,0 7,0 C4.5,0 3.5,2 3.5,3 C3.5,2 2.5,0 0,0 C-1.5,0 -3,1.5 -3,3 C-3,6.5 3.5,11 3.5,11 C3.5,11 10,6.5 10,3Z" fill="#e74c3c" opacity="0.9"/>
+          </g>
+        </g>
+        <text x="40" y="62" text-anchor="middle" fill="#7ec8e3" font-size="7" font-family="monospace">BP</text>
+        <!-- Band bottom -->
+        <rect x="22" y="76" width="36" height="16" rx="6" fill="rgba(255,255,255,0.15)"/>
+        <!-- Side button -->
+        <rect x="70" y="42" width="5" height="12" rx="2.5" fill="rgba(255,255,255,0.2)"/>
+        <!-- Band buckle area -->
+        <rect x="22" y="92" width="36" height="14" rx="6" fill="rgba(255,255,255,0.1)"/>
+      </svg>
+    </div>
+    <h1>Kan Basıncı Rehberleri</h1>
+    <p>Kurulum ve ölçüm için ihtiyacınız olan her şey</p>
+  </div>
+
+  <div class="cards">
+    <div class="section-label">Rehber seçin</div>
+
+    <!-- Card 1: Kalibrasyon -->
+    <a class="card" href="kalibrasyon-rehberi.html">
+      <div class="card-accent" style="background: linear-gradient(180deg, #2E5BBA, #1a3a6e);"></div>
+      <div class="card-body">
+        <div class="card-icon" style="background: #EBF0FA;">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="#2E5BBA" stroke-width="2.5"/>
+            <circle cx="20" cy="20" r="10" fill="none" stroke="#2E5BBA" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <circle cx="20" cy="20" r="4" fill="#2E5BBA"/>
+            <line x1="20" y1="5" x2="20" y2="9" stroke="#2E5BBA" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="31" x2="20" y2="35" stroke="#2E5BBA" stroke-width="2" stroke-linecap="round"/>
+            <line x1="5" y1="20" x2="9" y2="20" stroke="#2E5BBA" stroke-width="2" stroke-linecap="round"/>
+            <line x1="31" y1="20" x2="35" y2="20" stroke="#2E5BBA" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-text">
+          <div class="card-step" style="background: #EBF0FA; color: #2E5BBA;">ILK KURULUM</div>
+          <h3 style="color: #1a3a6e;">Kalibrasyon Rehberi</h3>
+          <p>Saati ilk kez tansiyon için kalibre edin. Manşonlu ölçüm gerekir.</p>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+    </a>
+
+    <!-- Card 2: Ölçüm Kılavuzu -->
+    <a class="card" href="olcum-kilavuzu.html">
+      <div class="card-accent" style="background: linear-gradient(180deg, #0D7377, #0D4F52);"></div>
+      <div class="card-body">
+        <div class="card-icon" style="background: #E8F5F5;">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <!-- Heart with pulse line -->
+            <path d="M20,32 C20,32 6,22 6,14 C6,9 10,6 14,6 C17,6 19,8 20,10 C21,8 23,6 26,6 C30,6 34,9 34,14 C34,22 20,32 20,32Z" fill="#0D7377" opacity="0.15"/>
+            <path d="M20,30 C20,30 8,21 8,14 C8,10 11,7.5 14,7.5 C16.5,7.5 18.5,9 20,11 C21.5,9 23.5,7.5 26,7.5 C29,7.5 32,10 32,14 C32,21 20,30 20,30Z" fill="none" stroke="#0D7377" stroke-width="2"/>
+            <!-- Pulse line -->
+            <polyline points="4,20 12,20 15,14 18,26 21,16 24,22 28,20 36,20" fill="none" stroke="#0D7377" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="card-text">
+          <div class="card-step" style="background: #E8F5F5; color: #0D7377;">GÜNLÜK KULLANIM</div>
+          <h3 style="color: #0D4F52;">Ölçüm Kılavuzu</h3>
+          <p>Günlük kan basıncı ölçümü adımları. ABPM zamanlaması dahil.</p>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Info box -->
+  <div class="info-box">
+    <h4>Hangi rehberden başlamalıyım?</h4>
+    <p>
+      Saati ilk kez kullanıyorsanız, önce <strong>Kalibrasyon Rehberi</strong>'ni tamamlayın.
+      Kalibrasyon zaten yapılmışsa, doğrudan <strong>Ölçüm Kılavuzu</strong>'na geçebilirsiniz.
+      Kalibrasyon her 28 günde bir yenilenmelidir.
+    </p>
+  </div>
+
+  <div class="footer">
+    İstanbul Üniversitesi-Cerrahpaşa • Çocuk Nefrolojisi Bilim Dalı<br>
+    Samsung Health Monitor &bull; Galaxy Watch
+  </div>
+
+</div>
+</body>
+</html>
