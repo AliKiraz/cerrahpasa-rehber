@@ -327,7 +327,7 @@ function App() {
   },
     // header
     React.createElement("div", {style:{background:"#0D7377",padding:"20px 20px 16px",textAlign:"center",position:"relative"}},
-      React.createElement("button", {onClick:()=>window.location.href="index.html",
+      React.createElement("button", {onClick:()=>window.location.href="/",
         style:{position:"absolute",left:12,top:16,background:"rgba(255,255,255,0.15)",border:"none",
           color:"white",fontSize:16,width:36,height:36,borderRadius:"50%",cursor:"pointer",
           display:"flex",alignItems:"center",justifyContent:"center",transition:"background 0.2s"}}, "←"),
@@ -397,7 +397,7 @@ function App() {
       paddingBottom:12,animation:"pulse 2s infinite"}}, "← Sola kaydırarak ilerleyin →"),
     // home button on last step
     current===steps.length-1 && React.createElement("div", {style:{padding:"0 24px 12px",animation:"fadeSlideIn 0.5s ease-out 0.3s both"}},
-      React.createElement("button", {onClick:()=>window.location.href="index.html",
+      React.createElement("button", {onClick:()=>window.location.href="/",
         style:{width:"100%",padding:"14px 0",borderRadius:12,border:"none",
           background:"linear-gradient(135deg,#0D4F52,#0D7377)",color:"white",fontSize:14,fontWeight:700,
           cursor:"pointer",transition:"all 0.2s",boxShadow:"0 2px 8px rgba(13,115,119,0.25)"}},
